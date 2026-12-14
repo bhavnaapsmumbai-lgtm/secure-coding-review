@@ -1,0 +1,108 @@
+===== github-actions-mutable-action-tag | .github/workflows/codeql-analysis.yml:37 =====
+    32          # Learn more...
+    33          # https://docs.github.com/en/github/finding-security-vulnerabilities-and-errors-in-your-code/configuring-code-scanning#overriding-au
+    34  
+    35      steps:
+    36      - name: Checkout repository
+>>  37        uses: actions/checkout@v6.0.2
+    38        with:
+    39          # We must fetch at least the immediate parents so that if this is
+    40          # a pull request then we can checkout the head.
+    41          fetch-depth: 2
+
+===== run-shell-injection | .github/workflows/docker-image.yml:29 =====
+    24          registry: ghcr.io
+    25          username: ${{ github.actor }}
+    26          password: ${{ secrets.GITHUB_TOKEN }}
+    27  
+    28      - name : Build and push multi-arch DVWA image
+>>  29        run: |
+    30  
+    31          IMAGE_ID=ghcr.io/${{ github.repository_owner }}/dvwa
+    32          IMAGE_ID=$(echo $IMAGE_ID | tr '[A-Z]' '[a-z]')
+    33          VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/\(.*\),\1,')
+
+===== tainted-filename | instructions.php:26 =====
+    21  if( !array_key_exists( $selectedDocId, $docs ) ) {
+    22  	$selectedDocId = 'readme';
+    23  }
+    24  $readFile = $docs[ $selectedDocId ][ 'file' ];
+    25  
+>>  26  $instructions = file_get_contents( DVWA_WEB_PAGE_TO_ROOT.$readFile );
+    27  
+    28  if ($docs[ $selectedDocId ]['type'] == "markdown") {
+    29  	$parsedown = new ParseDown();
+    30  	$instructions = $parsedown->text($instructions);
+
+===== md5-loose-equality | login.php:48 =====
+    43  		dvwaRedirect( DVWA_WEB_PAGE_TO_ROOT . 'setup.php' );
+    44  	}
+    45  
+    46  	$query  = "SELECT * FROM `users` WHERE user='$user' AND password='$pass';";
+    47  	$result = @mysqli_query($GLOBALS["___mysqli_ston"],  $query ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GL
+>>  48  	if( $result && mysqli_num_rows( $result ) == 1 ) {    // Login Successful...
+    49  		dvwaMessagePush( "You have logged in as '{$user}'" );
+    50  		dvwaLogin( $user );
+    51  		dvwaRedirect( DVWA_WEB_PAGE_TO_ROOT . 'index.php' );
+    52  	}
+
+===== phpinfo-use | phpinfo.php:8 =====
+     3  define( 'DVWA_WEB_PAGE_TO_ROOT', '' );
+     4  require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/dvwaPage.inc.php';
+     5  
+     6  dvwaPageStartup( array( 'authenticated') );
+     7  
+>>   8  phpinfo();
+     9  
+    10  ?>
+
+===== php-permissive-cors | vulnerabilities/api/gen_openapi.php:6 =====
+     1  <?php
+     2  require("vendor/autoload.php");
+     3  
+     4  $openapi = \OpenApi\Generator::scan(['./src']);
+     5  
+>>   6  header("Access-Control-Allow-Origin: *");
+     7  header("Content-Type: application/json; charset=UTF-8");
+     8  header("Access-Control-Allow-Methods: OPTIONS,GET,POST,PUT,DELETE");
+     9  header("Access-Control-Max-Age: 3600");
+    10  header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
+
+===== tainted-exec | vulnerabilities/api/src/HealthController.php:88 =====
+    83  	private function checkConnectivity() {
+    84  		$input = (array) json_decode(file_get_contents('php://input'), TRUE);
+    85  		if (array_key_exists ("target", $input)) {
+    86  			$target = $input['target'];
+    87  
+>>  88  			exec ("ping -c 4 " . $target, $output, $ret_var);
+    89  
+    90  			if ($ret_var == 0) {
+    91  				$response['status_code_header'] = 'HTTP/1.1 200 OK';
+    92  				$response['body'] = json_encode (array ("status" => "OK"));
+
+===== tainted-sql-string | vulnerabilities/bac/source/low.php:22 =====
+    17          $html .= "<p>Invalid user ID format. Please enter a number.</p>";
+    18      } else {
+    19          $id = intval($_GET['user_id']);
+    20          
+    21          // Check if user exists first
+>>  22          $check_query = "SELECT user_id FROM users WHERE user_id = $id";
+    23          $check_result = mysqli_query($GLOBALS["___mysqli_ston"], $check_query);
+    24          $user_exists = ($check_result && mysqli_num_rows($check_result) > 0);
+    25          
+    26          if (!$user_exists) {
+
+===== eval-detected | vulnerabilities/javascript/source/high.js:1 =====
+>>   1  var a=['fromCharCode','toString','replace','BeJ','\x5cw+','Lyg','SuR','(w(){\x273M\x203L\x27;q\x201l=\x273K\x203I\x203J\x20T\x27;q\x201R=1c\
+
+===== eval-use | vulnerabilities/view_help.php:20 =====
+    15  	$security = $_GET[ 'security' ];
+    16  	$locale = $_GET[ 'locale' ];
+    17  
+    18  	ob_start();
+    19  	if ($locale == 'en') {
+>>  20  		eval( '?>' . file_get_contents( DVWA_WEB_PAGE_TO_ROOT . "vulnerabilities/{$id}/help/help.php" ) . '<?php ' );
+    21  	} else {
+    22  		eval( '?>' . file_get_contents( DVWA_WEB_PAGE_TO_ROOT . "vulnerabilities/{$id}/help/help.{$locale}.php" ) . '<?php ' );
+    23  	}
+    24  	$help = ob_get_contents();
