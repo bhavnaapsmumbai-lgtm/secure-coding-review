@@ -1,0 +1,74 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 3 files tracked by git with 1074 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>      47       3          Community    1074                                                                
+  php              38       3                                                                                           
+                                                                                                                        
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 5 (5 blocking)
+ • Rules run: 85
+ • Targets scanned: 3
+ • Parsed lines: ~100.0%
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 85 rules on 3 files: 5 findings.
+                   
+                   
+┌─────────────────┐
+│ 5 Code Findings │
+└─────────────────┘
+                            
+    fixes/before/01_sqli.php
+   ❯❯❱ php.lang.security.injection.tainted-sql-string.tainted-sql-string
+          ❰❰ Blocking ❱❱
+          User data flows into this manually-constructed SQL string. User data can be safely inserted into SQL
+          strings using prepared statements or an object-relational mapper (ORM). Manually-constructed SQL    
+          strings is a possible indicator of SQL injection, which could let an attacker steal or manipulate   
+          data from the database. Instead, use prepared statements (`$mysqli->prepare("INSERT INTO test(id,   
+          label) VALUES (?, ?)");`) or a safe library.                                                        
+          Details: https://sg.run/lZYG                                                                        
+                                                                                                              
+            3┆ $query = "SELECT first_name, last_name FROM users WHERE user_id = '$id';";
+                           
+    fixes/before/02_cmd.php
+    ❯❱ php.lang.security.injection.tainted-exec.tainted-exec
+          ❰❰ Blocking ❱❱
+          User input is passed to a function that executes a shell command. This can lead to remote code
+          execution.                                                                                    
+          Details: https://sg.run/kxEEz                                                                 
+                                                                                                        
+            4┆ exec("ping -c 4 " . $target, $output, $ret_var);
+   
+   ❯❯❱ php.lang.security.exec-use.exec-use
+          ❰❰ Blocking ❱❱
+          Executing non-constant commands. This can lead to command injection.
+          Details: https://sg.run/5Q1j                                        
+                                                                              
+            4┆ exec("ping -c 4 " . $target, $output, $ret_var);
+                            
+    fixes/before/03_eval.php
+   ❯❯❱ php.lang.security.eval-use.eval-use
+          ❰❰ Blocking ❱❱
+          Evaluating non-constant commands. This can lead to command injection.
+          Details: https://sg.run/J9AP                                         
+                                                                               
+            3┆ eval('?>' . file_get_contents("vulnerabilities/{$id}/help/help.php") . '<?php ');
+   
+    ❯❱ php.lang.security.injection.tainted-filename.tainted-filename
+          ❰❰ Blocking ❱❱
+          File name based on user input risks server-side request forgery.
+          Details: https://sg.run/Ayqp                                    
+                                                                          
+            3┆ eval('?>' . file_get_contents("vulnerabilities/{$id}/help/help.php") . '<?php ');
+

@@ -39,3 +39,20 @@ Findings 04, 05 and 08 were identified by manual review. [False positives](findi
 - Never pass user input to shell commands or `eval()`.
 - Hash passwords with bcrypt or Argon2.
 - Restrict CORS origins and pin CI actions to commit SHAs.
+
+## Fix Verification (Re-scan)
+To confirm the remediations work, vulnerable code for findings 01-03 was saved in `fixes/before/`, the fixed version in `fixes/after/`, and both were scanned with the same Semgrep configuration.
+
+| Semgrep rule | Before | After |
+|---|---|---|
+| tainted-sql-string | Detected | Resolved |
+| tainted-exec | Detected | Resolved |
+| eval-use | Detected | Resolved |
+| tainted-filename | Detected | Resolved |
+| exec-use | Detected | Remains (informational) |
+
+**Result: 5 findings reduced to 1.** All four findings about untrusted input reaching a dangerous function were resolved. The remaining `exec-use` rule flags any call to `exec()`, even when the input is validated and escaped with `escapeshellarg()`. It is an advisory to prefer a library function over a shell call, not an exploitable flaw.
+
+Raw output: `reports/rescan-before.txt` and `reports/rescan-after.txt`
+
+![Re-scan results](screenshots/rescan-before-after.png)
